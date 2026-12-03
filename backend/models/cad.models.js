@@ -1,7 +1,6 @@
-//Importa os tipos de dados do bd//
+
 const { DataTypes } = require("sequelize");
 const bcrypt = require("bcryptjs");
-//importa a conexão com o bd//
 const db = require("../config/db.js");
 
 const cadaluno = db.define(
