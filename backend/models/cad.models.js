@@ -1,5 +1,6 @@
 //Importa os tipos de dados do bd//
 const { DataTypes } = require("sequelize");
+const bcrypt = require("bcryptjs");
 //importa a conexão com o bd//
 const db = require("../config/db.js");
 
@@ -33,8 +34,24 @@ const cadaluno = db.define(
     },
     {
         tableName: "alunos",
-        timestamps: false
+        timestamps: false,
+        hooks: {
+            beforeCreate: async (aluno) => {
+                aluno.senha = await bcrypt.hash(aluno.senha, 10);
+            },
+            beforeUpdate: async (aluno) => {
+                if (aluno.changed("senha")) {
+                    aluno.senha = await bcrypt.hash(aluno.senha, 10);
+                }
+            },
+        },
     }
 );
+
+cadaluno.prototype.toJSON = function () {
+    const valores = { ...this.get() };
+    delete valores.senha;
+    return valores;
+};
 
 module.exports = cadaluno;

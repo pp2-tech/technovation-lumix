@@ -6,7 +6,6 @@ router.use(express.json());
 router.post("/", async (req, res) => {
     try{
         const editais = await Editais.create({
-            id: req.body.id,
             nome: req.body.nome,
             descricao: req.body.descricao,
             carga_minima: req.body.carga_minima

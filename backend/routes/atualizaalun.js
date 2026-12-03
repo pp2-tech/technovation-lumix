@@ -11,11 +11,19 @@ router.put ("/", async function(req, res){
             return res.status(404).json({ erro: "Aluno não encontrado" });
         }
 
-        await aluno.update ({
+        if (req.usuario.tipo === "aluno" && req.usuario.id !== aluno.id) {
+            return res.status(403).json({ erro: "Você só pode atualizar o próprio cadastro" });
+        }
+
+        const dadosAtualizados = {
             nome: req.body.nome,
             email: req.body.email,
-            senha: req.body.senha,
-        });
+        };
+        if (typeof req.body.senha === "string" && req.body.senha.length > 0) {
+            dadosAtualizados.senha = req.body.senha;
+        }
+
+        await aluno.update(dadosAtualizados);
 
         res.status(200).json(aluno);
     } catch (error) {

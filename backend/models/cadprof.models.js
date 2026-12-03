@@ -1,4 +1,5 @@
 const { DataTypes } = require("sequelize");
+const bcrypt = require("bcryptjs");
 const db = require("../config/db.js");
 
 const cadprof = db.define (
@@ -17,7 +18,7 @@ const cadprof = db.define (
         matricula: {
             type: DataTypes.STRING,
             allowNull: false,
-            uniqueKey: true,
+            unique: true,
         },
         email: {
             type: DataTypes.STRING,
@@ -29,9 +30,25 @@ const cadprof = db.define (
         }
     },
     {
-        tablename: "professores",
+        tableName: "professores",
         timestamps: false,
+        hooks: {
+            beforeCreate: async (professor) => {
+                professor.senha = await bcrypt.hash(professor.senha, 10);
+            },
+            beforeUpdate: async (professor) => {
+                if (professor.changed("senha")) {
+                    professor.senha = await bcrypt.hash(professor.senha, 10);
+                }
+            },
+        },
     }
 );
+
+cadprof.prototype.toJSON = function () {
+    const valores = { ...this.get() };
+    delete valores.senha;
+    return valores;
+};
 
 module.exports = cadprof;

@@ -1,21 +1,29 @@
 const express = require("express");
 const router = express.Router();
-const cadprof = require("../models/cad.models.js");
+const cadprof = require("../models/cadprof.models.js");
 router.use(express.json());
 
-router.put ("/", async function(req, res){
-    try{
-        const cadprof = await cadprof.findByPk(req.body.id);
+router.put("/", async function(req, res) {
+    try {
+        const professor = await cadprof.findByPk(req.body.id);
+        if (!professor) {
+            return res.status(404).json({ erro: "Professor não encontrado" });
+        }
 
-        await cadprof.updade ({
+        const dadosAtualizados = {
             nome: req.body.nome,
             email: req.body.email,
-            senha: req.body.senha,
-        });
+        };
+        if (typeof req.body.senha === "string" && req.body.senha.length > 0) {
+            dadosAtualizados.senha = req.body.senha;
+        }
 
-        res.status(200).json(cadprof);
+        await professor.update(dadosAtualizados);
+
+        return res.status(200).json(professor);
     } catch (error) {
-        res.status(500).json(error);
+        console.error("atualizaprof error:", error);
+        return res.status(500).json({ erro: "Erro ao atualizar professor" });
     }
 });
 

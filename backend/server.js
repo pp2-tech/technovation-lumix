@@ -3,9 +3,16 @@ const express = require('express');
 const cors = require('cors');
 const server = express();
 const db = require('./config/db');
+const { autenticar, permitir } = require('./middlewares/auth');
+
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error("JWT_SECRET precisa estar configurada com pelo menos 32 caracteres");
+}
+
 server.use(cors());
 server.use(express.json());
 
+const login = require("./routes/login.js");
 
 //editais//
 const cadastrarEditais = require("./routes/cadastroEditais.js");
@@ -30,28 +37,34 @@ const verTempo = require("./routes/verTempo.js");
 const atualizarTempo = require("./routes/atualizarTempo.js");
 const deletarTempo = require("./routes/deletarTempo.js");
 
+const logado = [autenticar];
+const soProfessor = [autenticar, permitir("professor")];
+const alunoOuProfessor = [autenticar, permitir("aluno", "professor")];
+
+server.use('/login', login);
+server.use("/cadalunos", cadalunos);
+
 //editais//
-server.use('/cadastrarEditais', cadastrarEditais);
-server.use('/deletarEditais', deletarEditais);
-server.use('/atualizarEditais', atualizarEditais);
-server.use('/verEditais', verEditais);
-server.use('/verEditalEspecifico', verEsitalEspecifico);
+server.use('/cadastrarEditais', soProfessor, cadastrarEditais);
+server.use('/deletarEditais', soProfessor, deletarEditais);
+server.use('/atualizarEditais', soProfessor, atualizarEditais);
+server.use('/verEditais', logado, verEditais);
+server.use('/verEditalEspecifico', logado, verEsitalEspecifico);
 
 //cadastros//
-server.use("/cadalunos", cadalunos);
-server.use('/verAlunos', verAlunos);
-server.use('/verProfessores', verProfessores);
-server.use("/cadprof",cadprof);
-server.use("/deletaluno", deletaluno);
-server.use("/deletprof", deletprof);
-server.use("/atualizaalun", atualizaalun);
-server.use("/atualizaprof", atualizaprof);
-server.use('/intermediariaCadastro', intermediaria);
-server.use('/verIntermediaria', verIntermediaria);
-server.use('/tempoCadastro', tempo);
-server.use('/verTempo', verTempo);
-server.use('/atualizarTempo', atualizarTempo);
-server.use('/deletarTempo', deletarTempo);
+server.use('/verAlunos', soProfessor, verAlunos);
+server.use('/verProfessores', soProfessor, verProfessores);
+server.use("/cadprof", soProfessor, cadprof);
+server.use("/deletaluno", soProfessor, deletaluno);
+server.use("/deletprof", soProfessor, deletprof);
+server.use("/atualizaalun", alunoOuProfessor, atualizaalun);
+server.use("/atualizaprof", soProfessor, atualizaprof);
+server.use('/intermediariaCadastro', soProfessor, intermediaria);
+server.use('/verIntermediaria', logado, verIntermediaria);
+server.use('/tempoCadastro', alunoOuProfessor, tempo);
+server.use('/verTempo', logado, verTempo);
+server.use('/atualizarTempo', soProfessor, atualizarTempo);
+server.use('/deletarTempo', soProfessor, deletarTempo);
 
 async function testDBConnection() {
     try {

@@ -1,15 +1,11 @@
 require("dotenv").config();
 const { Sequelize } = require("sequelize");
 
-const db = new Sequelize(
-    {
-        database: process.env.DB_NAME,
-        username: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        host: process.env.DB_HOST,
-        port: process.env.DB_PORT,
-        dialect: 'mysql',
-    }
-)
+const db = new Sequelize(process.env.DB_URL, {
+    dialect: "postgres",
+    dialectOptions: {
+        ssl: { rejectUnauthorized: false },
+    },
+});
 
 module.exports = db;

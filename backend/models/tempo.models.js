@@ -22,24 +22,24 @@ const Tempo = db.define(
             type: DataTypes.INTEGER,
             allowNull: true,
             references: {
-                model: "intermediaria",
-                key: "professores",
+                model: "professores",
+                key: "id",
             },
         },
         edit: {
             type: DataTypes.INTEGER,
             allowNull: true,
             references: {
-                model: "intermediaria",
-                key: "editais",
+                model: "Editais",
+                key: "id",
             },
         },
         aluno: {
             type: DataTypes.INTEGER,
             allowNull: true,
             references: {
-                model: "intermediaria",
-                key: "alunos",
+                model: "alunos",
+                key: "id",
             },
         },
         hora_inicio: {
